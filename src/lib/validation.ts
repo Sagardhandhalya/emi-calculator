@@ -22,7 +22,7 @@ export type EmiFormErrors = Partial<Record<EmiFormField, string>>;
 function parseRequiredNumber(raw: string, label: string): number | string {
   const trimmed = raw.trim();
   if (!trimmed) {
-    return `${label} is required`;
+    return `Please enter ${label.toLowerCase()}`;
   }
   const value = Number(trimmed);
   if (!Number.isFinite(value)) {
@@ -34,21 +34,21 @@ function parseRequiredNumber(raw: string, label: string): number | string {
 export function validateEmiForm(values: EmiFormValues): EmiFormErrors {
   const errors: EmiFormErrors = {};
 
-  const amountResult = parseRequiredNumber(values.amount, 'Loan amount');
+  const amountResult = parseRequiredNumber(values.amount, 'a loan amount');
   if (typeof amountResult === 'string') {
     errors.amount = amountResult;
   } else if (amountResult < LOAN_AMOUNT_MIN || amountResult > LOAN_AMOUNT_MAX) {
     errors.amount = `Enter an amount between ₹${LOAN_AMOUNT_MIN.toLocaleString('en-IN')} and ₹${LOAN_AMOUNT_MAX.toLocaleString('en-IN')}`;
   }
 
-  const rateResult = parseRequiredNumber(values.rate, 'Interest rate');
+  const rateResult = parseRequiredNumber(values.rate, 'an interest rate');
   if (typeof rateResult === 'string') {
     errors.rate = rateResult;
   } else if (rateResult < ANNUAL_RATE_MIN || rateResult > ANNUAL_RATE_MAX) {
     errors.rate = `Rate must be between ${ANNUAL_RATE_MIN}% and ${ANNUAL_RATE_MAX}%`;
   }
 
-  const tenureResult = parseRequiredNumber(values.tenure, 'Tenure');
+  const tenureResult = parseRequiredNumber(values.tenure, 'a loan tenure');
   if (typeof tenureResult === 'string') {
     errors.tenure = tenureResult;
   } else if (tenureResult <= 0 || !Number.isInteger(tenureResult)) {

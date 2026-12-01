@@ -1,37 +1,85 @@
 .page {
   min-height: 100vh;
-  padding: 1.5rem 1rem 2.5rem;
-  background: linear-gradient(180deg, var(--page-gradient-start) 0%, var(--page-bg) 40%);
+  padding: var(--space-4) var(--space-4) var(--space-8);
 }
 
 .header {
   width: 100%;
-  max-width: 32rem;
-  margin: 0 auto 1.5rem;
-  text-align: center;
+  max-width: 42rem;
+  margin: 0 auto var(--space-6);
+}
+
+.headerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .eyebrow {
-  margin: 0 0 0.5rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--color-primary-deep);
+  background: var(--pastel-lavender);
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+}
+
+.themeToggle {
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease-soft);
+}
+
+.themeToggle:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.themeToggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--color-focus-ring);
+}
+
+.themeToggle:active {
+  transform: scale(0.98);
 }
 
 .heading {
-  margin: 0 0 0.5rem;
-  font-size: clamp(1.5rem, 4vw, 1.875rem);
-  font-weight: 700;
-  color: var(--text-primary);
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .lead {
   margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+  max-width: 36rem;
 }
 
 .main {

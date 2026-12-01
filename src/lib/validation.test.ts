@@ -16,7 +16,7 @@ describe('validateEmiForm', () => {
 
   it('requires loan amount', () => {
     const errors = validateEmiForm({ ...validForm, amount: '' });
-    expect(errors.amount).toMatch(/required/i);
+    expect(errors.amount).toMatch(/please enter/i);
   });
 
   it('rejects non-numeric amount', () => {
