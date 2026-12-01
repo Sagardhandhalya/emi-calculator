@@ -14,7 +14,7 @@ export function AmortizationSection({ rows }: AmortizationSectionProps) {
   return (
     <details className={styles.amortization}>
       <summary className={styles.amortizationSummary} aria-describedby={headingId}>
-        Year-by-year breakdown
+        <span aria-hidden="true">📅</span> Year-by-year breakdown
       </summary>
       <p id={headingId} className={styles.srOnly}>
         Principal and interest paid each year of the loan

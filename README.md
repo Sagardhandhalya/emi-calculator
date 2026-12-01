@@ -1,10 +1,10 @@
 # Loan EMI Calculator
 
-A small React + TypeScript app with a reusable `<EmiCalculator />` component. Enter loan amount, annual interest rate, and tenure to see monthly EMI, total interest, total payable, and a principal-vs-interest breakdown — amounts formatted in Indian rupees (`en-IN`).
-
-Built as a take-home exercise for Credit Samadhaan (Senior Mobile App Developer).
+A playful, production-minded React + TypeScript EMI calculator with sliders, Indian amount shorthand (lakhs/crores), yearly amortisation, and a reusable `<EmiCalculator />` component. Built for the Credit Samadhaan senior mobile take-home.
 
 **Live demo:** https://sagardhandhalya.github.io/emi-calculator/
+
+![Playful EMI calculator UI](./docs/screenshot.png)
 
 ## Quick start
 
@@ -16,13 +16,20 @@ npm run lint
 npm run build
 ```
 
-## Design decisions
+## Design (PLAYFUL)
 
-- **Pure calculation module** (`src/lib/emi.ts`) — no React dependencies; easy to unit test and reuse (e.g. in React Native later).
-- **Validation separate from UI** (`src/lib/validation.ts`) — field rules and ranges live in one place; the component only renders errors.
-- **Live updates** — results recompute on every valid keystroke via `useMemo`; invalid input shows inline errors and a single placeholder instead of stale numbers.
-- **CSS Modules** — scoped styles, no UI framework; responsive layout and focus rings for keyboard users.
-- **Accessibility** — labels, `aria-invalid`, `aria-describedby` on errors, `aria-live` on results, toggle buttons with `aria-pressed`.
+- **Pastel fintech palette** — lavender, mint, peach, and sky gradients with vivid purple primary (WCAG AA text contrast).
+- **Typography** — Nunito for headings/UI; Inter tabular figures for money.
+- **Interaction** — synced sliders + inputs, preset chips, EMI count-up, donut breakdown, expandable yearly table, light sparkle burst on first valid result / presets (`prefers-reduced-motion` respected).
+- **Themes** — light and dark playful variants via CSS variables (`data-theme`).
+
+## Architecture
+
+- **Pure calculation module** (`src/lib/emi.ts`) — standard EMI formula, 0% → `P/n`.
+- **Amortisation** (`src/lib/amortization.ts`) — reducing-balance, aggregated by year.
+- **INR input** (`src/lib/inrInput.ts`) — parse `5L`, `1.2Cr`, grouped digits.
+- **Validation** (`src/lib/validation.ts`) — shared rules; friendly inline errors.
+- **Accessibility** — labelled fields, `aria-invalid`, `aria-describedby`, `aria-live` EMI, keyboard-friendly chips/toggles.
 
 ## Formula
 
@@ -34,19 +41,14 @@ Monthly rate \(r = \frac{\text{annual \%}}{12 \times 100}\), tenure \(n\) in mon
 
 When annual rate is **0%**: \(\text{EMI} = P / n\).
 
-**Assumptions (documented, not hidden):**
-
-- Reducing-balance loan with fixed monthly EMI
-- Rate is nominal annual %; no fees, GST, or prepayment
-- Rounding is for display only (`Intl.NumberFormat`); internal math uses IEEE doubles
+**Assumptions:** fixed monthly EMI, reducing balance, nominal annual rate, no fees/GST/prepayment; display rounding via `Intl.NumberFormat` only.
 
 ## What I'd add next
 
-- Amortisation schedule (month-by-month principal/interest)
-- Prepayment / partial-prepayment simulation
-- Persist last inputs in `localStorage`
-- Shareable URL with query params
-- React Native port using the same `emi` + `validation` modules
+- Month-by-month amortisation + export (CSV/PDF)
+- Prepayment simulation
+- Shareable URL query params
+- React Native shell reusing `emi`, `validation`, and `amortization` modules
 
 ## License
 

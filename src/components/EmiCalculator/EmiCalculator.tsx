@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { buildYearlyAmortizationSchedule } from '../../lib/amortization';
 import { calculateEmi, type TenureUnit } from '../../lib/emi';
 import { formatInr } from '../../lib/format';
@@ -20,6 +20,7 @@ import { EmiHero } from './EmiHero';
 import styles from './EmiCalculator.module.css';
 import { AMOUNT_PRESETS, SLIDER, TENURE_YEAR_PRESETS } from './presets';
 import { SliderField } from './SliderField';
+import { SparkleBurst } from './SparkleBurst';
 
 const defaultValues: EmiFormValues = {
   amount: '500000',
@@ -41,6 +42,8 @@ export function EmiCalculator() {
   const [values, setValues] = useState<EmiFormValues>(defaultValues);
   const [amountDraft, setAmountDraft] = useState<string | null>(null);
   const [rateDraft, setRateDraft] = useState<string | null>(null);
+  const [celebrateKey, setCelebrateKey] = useState(0);
+  const wasValidRef = useRef(false);
 
   const errors = useMemo(() => validateEmiForm(values), [values]);
   const valid = isFormValid(errors);
@@ -59,6 +62,15 @@ export function EmiCalculator() {
       monthlyEmi: result.monthlyEmi,
     });
   }, [result, valid, values.amount, values.rate]);
+
+  useEffect(() => {
+    if (valid && result && !wasValidRef.current) {
+      setCelebrateKey((k) => k + 1);
+    }
+    wasValidRef.current = valid;
+  }, [valid, result]);
+
+  const celebrate = () => setCelebrateKey((k) => k + 1);
 
   const amountNum = Number(values.amount);
   const rateNum = Number(values.rate);
@@ -100,15 +112,36 @@ export function EmiCalculator() {
     tenureToggle: `${baseId}-tenure-unit`,
   };
 
+  const handleAmountPreset = (n: number) => {
+    celebrate();
+    setAmount(n);
+  };
+
+  const handleTenurePreset = (n: number) => {
+    celebrate();
+    setTenure(n);
+  };
+
   return (
     <section className={styles.root} aria-labelledby={`${baseId}-heading`}>
       <h2 id={`${baseId}-heading`} className={styles.title}>
-        EMI Calculator
+        <span className={styles.titleEmoji} aria-hidden="true">
+          🧮
+        </span>
+        Let&apos;s crunch your EMI
       </h2>
 
       <form className={styles.form} noValidate onSubmit={(e) => e.preventDefault()}>
         <SliderField
-          label="Loan amount"
+          labelText="How much do you need?"
+          label={
+            <>
+              <span className={styles.labelEmoji} aria-hidden="true">
+                💰
+              </span>
+              How much do you need?
+            </>
+          }
           value={Number.isFinite(amountNum) ? amountNum : SLIDER.amount.min}
           onChange={setAmount}
           min={SLIDER.amount.min}
@@ -129,11 +162,19 @@ export function EmiCalculator() {
           label="Quick loan amounts"
           options={AMOUNT_PRESETS}
           selectedValue={amountNum}
-          onSelect={setAmount}
+          onSelect={handleAmountPreset}
         />
 
         <SliderField
-          label="Annual interest rate (%)"
+          labelText="What's the interest rate?"
+          label={
+            <>
+              <span className={styles.labelEmoji} aria-hidden="true">
+                📈
+              </span>
+              What&apos;s the interest rate?
+            </>
+          }
           value={Number.isFinite(rateNum) ? rateNum : 0}
           onChange={setRate}
           min={SLIDER.rate.min}
@@ -156,7 +197,15 @@ export function EmiCalculator() {
 
         <div className={styles.tenureBlock}>
           <SliderField
-            label="Loan tenure"
+            labelText="How long will you borrow?"
+            label={
+              <>
+                <span className={styles.labelEmoji} aria-hidden="true">
+                  ⏳
+                </span>
+                How long will you borrow?
+              </>
+            }
             value={Number.isFinite(tenureNum) ? tenureNum : tenureSlider.min}
             onChange={setTenure}
             min={tenureSlider.min}
@@ -199,16 +248,18 @@ export function EmiCalculator() {
               label="Quick tenure"
               options={TENURE_YEAR_PRESETS}
               selectedValue={tenureNum}
-              onSelect={setTenure}
+              onSelect={handleTenurePreset}
             />
           ) : null}
         </div>
       </form>
 
       <div className={styles.results} aria-live="polite">
+        <SparkleBurst trigger={celebrateKey} />
         {!valid || !result ? (
           <p className={styles.placeholder}>
-            Adjust the sliders or enter valid details to see your EMI.
+            <span aria-hidden="true">👆</span> Tweak the sliders or fill in the details — your
+            EMI will pop up here!
           </p>
         ) : (
           <ResultsLayout
@@ -231,11 +282,14 @@ function ResultsLayout({
   principal: number;
   amortizationRows: ReturnType<typeof buildYearlyAmortizationSchedule>;
 }) {
+  const chartKey = `${principal}-${result.totalInterest.toFixed(0)}`;
+
   return (
     <>
       <EmiHero monthlyEmi={result.monthlyEmi} />
       <div className={styles.summaryRow}>
         <DonutChart
+          key={chartKey}
           principal={principal}
           interest={result.totalInterest}
           label={`Principal and interest breakdown: ${((principal / result.totalPayable) * 100).toFixed(1)} percent principal`}

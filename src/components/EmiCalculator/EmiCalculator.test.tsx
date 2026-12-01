@@ -7,7 +7,7 @@ describe('EmiCalculator', () => {
   it('shows EMI hero for default valid values', () => {
     render(<EmiCalculator />);
     expect(screen.getByText('Your monthly EMI')).toBeInTheDocument();
-    expect(screen.queryByText(/Adjust the sliders/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tweak the sliders/)).not.toBeInTheDocument();
     expect(screen.getByText('Total interest')).toBeInTheDocument();
   });
 
@@ -15,19 +15,19 @@ describe('EmiCalculator', () => {
     const user = userEvent.setup();
     render(<EmiCalculator />);
 
-    const amountInput = screen.getByRole('textbox', { name: 'Loan amount' });
+    const amountInput = screen.getByRole('textbox', { name: 'How much do you need?' });
     await user.clear(amountInput);
     await user.type(amountInput, '100');
 
     expect(screen.getByRole('alert')).toHaveTextContent(/amount/i);
-    expect(screen.getByText(/Adjust the sliders/)).toBeInTheDocument();
+    expect(screen.getByText(/Tweak the sliders/)).toBeInTheDocument();
   });
 
   it('parses lakh shorthand in amount field', async () => {
     const user = userEvent.setup();
     render(<EmiCalculator />);
 
-    const amountInput = screen.getByRole('textbox', { name: 'Loan amount' });
+    const amountInput = screen.getByRole('textbox', { name: 'How much do you need?' });
     await user.clear(amountInput);
     await user.type(amountInput, '10L');
     await user.tab();
@@ -39,7 +39,7 @@ describe('EmiCalculator', () => {
     const user = userEvent.setup();
     render(<EmiCalculator />);
 
-    const rateInput = screen.getByRole('textbox', { name: 'Annual interest rate (%)' });
+    const rateInput = screen.getByRole('textbox', { name: "What's the interest rate?" });
     await user.clear(rateInput);
     await user.type(rateInput, '0');
 
@@ -52,7 +52,7 @@ describe('EmiCalculator', () => {
     const user = userEvent.setup();
     render(<EmiCalculator />);
 
-    const amountInput = screen.getByRole('textbox', { name: 'Loan amount' });
+    const amountInput = screen.getByRole('textbox', { name: 'How much do you need?' });
     await user.clear(amountInput);
 
     expect(amountInput).toHaveAttribute('aria-invalid', 'true');
@@ -82,7 +82,7 @@ describe('EmiCalculator', () => {
     const user = userEvent.setup();
     render(<EmiCalculator />);
 
-    const summary = screen.getByText('Year-by-year breakdown');
+    const summary = screen.getByText(/Year-by-year breakdown/);
     await user.click(summary);
     expect(screen.getByRole('columnheader', { name: 'Year' })).toBeInTheDocument();
     expect(screen.getByRole('rowheader', { name: '1' })).toBeInTheDocument();

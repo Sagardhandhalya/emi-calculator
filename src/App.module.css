@@ -5,7 +5,7 @@
 
 .header {
   width: 100%;
-  max-width: 40rem;
+  max-width: 42rem;
   margin: 0 auto var(--space-6);
 }
 
@@ -15,49 +15,69 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .eyebrow {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-display);
   font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--color-primary-deep);
+  background: var(--pastel-lavender);
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
 }
 
 .themeToggle {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-display);
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  transition: border-color var(--motion-duration) var(--motion-ease);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease-soft);
 }
 
 .themeToggle:hover {
-  border-color: var(--color-border-strong);
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
 }
 
 .themeToggle:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  box-shadow: 0 0 0 4px var(--color-focus-ring);
+}
+
+.themeToggle:active {
+  transform: scale(0.98);
 }
 
 .heading {
-  margin: 0 0 var(--space-2);
-  font-size: clamp(1.5rem, 4vw, 1.875rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .lead {
   margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.65;
   color: var(--color-text-muted);
   max-width: 36rem;
 }

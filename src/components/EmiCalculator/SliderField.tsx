@@ -1,8 +1,10 @@
-import { useId, type ChangeEvent } from 'react';
+import { useId, type ChangeEvent, type ReactNode } from 'react';
 import styles from './EmiCalculator.module.css';
 
 interface SliderFieldProps {
-  label: string;
+  /** Plain-text name for inputs and slider (accessibility). */
+  labelText: string;
+  label: ReactNode;
   value: number;
   onChange: (value: number) => void;
   min: number;
@@ -18,6 +20,7 @@ interface SliderFieldProps {
 }
 
 export function SliderField({
+  labelText,
   label,
   value,
   onChange,
@@ -58,7 +61,7 @@ export function SliderField({
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={value}
-        aria-label={`${label} slider`}
+        aria-label={`${labelText}, slider`}
         onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(Number(e.target.value))}
       />
 
@@ -69,6 +72,7 @@ export function SliderField({
         inputMode={inputMode}
         autoComplete="off"
         value={textValue}
+        aria-label={labelText}
         aria-invalid={error ? true : undefined}
         aria-describedby={[error ? errorId : undefined, describedBy].filter(Boolean).join(' ') || undefined}
         onChange={(e) => onTextChange(e.target.value)}

@@ -9,15 +9,20 @@ export default function App() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerTop}>
-          <p className={styles.eyebrow}>EMI planner</p>
+          <p className={styles.eyebrow}>
+            <span aria-hidden="true">
+              ✨
+            </span>{' '}
+            EMI playground
+          </p>
           <button type="button" className={styles.themeToggle} onClick={toggleTheme}>
-            {theme === 'light' ? 'Dark theme' : 'Light theme'}
+            {theme === 'light' ? '🌙 Dark mode' : '☀️ Light mode'}
           </button>
         </div>
-        <h1 className={styles.heading}>Loan EMI Calculator</h1>
+        <h1 className={styles.heading}>Your loan, made crystal clear</h1>
         <p className={styles.lead}>
-          Slide, tap a preset, or type amounts in lakhs and crores — see EMI, totals, and a yearly
-          breakdown.
+          Slide, tap a preset, or type in lakhs & crores — watch your EMI bounce into view with
+          totals and a yearly peek-a-boo.
         </p>
       </header>
       <main className={styles.main}>
