@@ -10,12 +10,11 @@ const stored = (() => {
     return null;
   }
 })();
+
 if (stored === 'light' || stored === 'dark') {
   document.documentElement.dataset.theme = stored;
-} else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-  document.documentElement.dataset.theme = 'dark';
 } else {
-  document.documentElement.dataset.theme = 'light';
+  document.documentElement.dataset.theme = 'dark';
 }
 
 createRoot(document.getElementById('root')!).render(

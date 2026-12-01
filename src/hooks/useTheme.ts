@@ -4,11 +4,6 @@ export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'emi-calculator-theme';
 
-function getSystemTheme(): Theme {
-  if (typeof window === 'undefined' || !window.matchMedia) return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
 function readStoredTheme(): Theme | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -20,7 +15,7 @@ function readStoredTheme(): Theme | null {
 }
 
 export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(() => readStoredTheme() ?? getSystemTheme());
+  const [theme, setThemeState] = useState<Theme>(() => readStoredTheme() ?? 'dark');
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

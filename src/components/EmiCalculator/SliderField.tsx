@@ -2,7 +2,6 @@ import { useId, type ChangeEvent, type ReactNode } from 'react';
 import styles from './EmiCalculator.module.css';
 
 interface SliderFieldProps {
-  /** Plain-text name for inputs and slider (accessibility). */
   labelText: string;
   label: ReactNode;
   value: number;
@@ -74,7 +73,9 @@ export function SliderField({
         value={textValue}
         aria-label={labelText}
         aria-invalid={error ? true : undefined}
-        aria-describedby={[error ? errorId : undefined, describedBy].filter(Boolean).join(' ') || undefined}
+        aria-describedby={
+          [error ? errorId : undefined, describedBy].filter(Boolean).join(' ') || undefined
+        }
         onChange={(e) => onTextChange(e.target.value)}
         onBlur={onTextBlur}
       />

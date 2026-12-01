@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
-const DURATION_MS = 550;
+const DURATION_MS = 420;
 
 export function useCountUp(target: number): number {
   const reducedMotion = usePrefersReducedMotion();
