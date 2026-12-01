@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import styles from './EmiCalculator.module.css';
 
 interface DonutChartProps {
@@ -6,17 +8,29 @@ interface DonutChartProps {
   label: string;
 }
 
-const SIZE = 120;
-const STROKE = 14;
+const SIZE = 132;
+const STROKE = 12;
 const R = (SIZE - STROKE) / 2;
 const C = 2 * Math.PI * R;
 
 export function DonutChart({ principal, interest, label }: DonutChartProps) {
+  const reducedMotion = usePrefersReducedMotion();
+  const [drawn, setDrawn] = useState(reducedMotion);
+
   const total = principal + interest;
+  const principalFrac = total > 0 ? principal / total : 0;
+  const principalLen = C * principalFrac;
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    setDrawn(false);
+    const frame = requestAnimationFrame(() => setDrawn(true));
+    return () => cancelAnimationFrame(frame);
+  }, [principal, interest, reducedMotion]);
+
   if (total <= 0) return null;
 
-  const principalFrac = principal / total;
-  const principalLen = C * principalFrac;
+  const displayLen = drawn ? principalLen : 0;
 
   return (
     <figure className={styles.donutWrap} aria-label={label}>
@@ -36,7 +50,7 @@ export function DonutChart({ principal, interest, label }: DonutChartProps) {
           r={R}
           fill="none"
           strokeWidth={STROKE}
-          strokeDasharray={`${principalLen} ${C - principalLen}`}
+          strokeDasharray={`${displayLen} ${C - displayLen}`}
           strokeLinecap="round"
           transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
         />

@@ -11,9 +11,7 @@ export function EmiHero({ monthlyEmi }: EmiHeroProps) {
 
   return (
     <div className={styles.hero}>
-      <p className={styles.heroLabel}>
-        <span aria-hidden="true">🎉</span> Your monthly EMI
-      </p>
+      <p className={styles.heroLabel}>Monthly EMI</p>
       <p className={styles.heroValue} aria-live="polite">
         <span className={styles.heroAmount}>{formatInr(animated)}</span>
         <span className={styles.srOnly}> per month</span>

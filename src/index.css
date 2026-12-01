@@ -1,52 +1,35 @@
 :root,
-[data-theme='light'] {
-  color-scheme: light;
+[data-theme='dark'] {
+  color-scheme: dark;
 
-  --font-display: 'Nunito', system-ui, sans-serif;
-  --font-sans: 'Nunito', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
   --font-numbers: 'Inter', system-ui, sans-serif;
 
-  --color-bg: #f5f0ff;
-  --color-bg-accent-mint: #e8faf3;
-  --color-bg-accent-sky: #e3f4ff;
-  --color-surface: #ffffff;
-  --color-surface-raised: #faf8ff;
-  --color-surface-mint: #f0fdf7;
-  --color-surface-peach: #fff7ed;
-  --color-border: #e9e0ff;
-  --color-border-strong: #d4c4ff;
+  --color-bg: #000000;
+  --color-bg-elevated: #0a0a0a;
+  --color-surface: #0a0a0a;
+  --color-surface-raised: #111111;
 
-  --color-text: #3b1d6e;
-  --color-text-muted: #5b4d7a;
-  --color-text-subtle: #7c6f9b;
+  --color-text: #ffffff;
+  --color-text-muted: #a3a3a3;
+  --color-text-subtle: #737373;
 
-  --color-primary: #8b3dff;
-  --color-primary-deep: #6d28d9;
-  --color-primary-fg: #ffffff;
-  --color-coral: #ff6b6b;
-  --color-focus-ring: rgb(139 61 255 / 35%);
+  --color-border: rgb(255 255 255 / 10%);
+  --color-border-strong: rgb(255 255 255 / 20%);
 
-  --color-error: #c81e4a;
-  --color-error-bg: #fff1f2;
+  --color-on-primary: #000000;
+  --color-primary: #ffffff;
 
-  --pastel-lavender: #ede9fe;
-  --pastel-mint: #ccfbf1;
-  --pastel-peach: #ffedd5;
-  --pastel-sky: #dbeafe;
+  --color-error: #f5f5f5;
+  --color-error-dim: #d4d4d4;
 
-  --chart-principal: #8b3dff;
-  --chart-interest: #ffb4a2;
+  --chart-principal: #ffffff;
+  --chart-interest: #404040;
 
-  --sparkle-lavender: #c4b5fd;
-  --sparkle-mint: #6ee7b7;
-  --sparkle-peach: #fdba74;
-  --sparkle-sky: #93c5fd;
-  --sparkle-primary: #a855f7;
-
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -55,58 +38,36 @@
   --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
 
-  --shadow-soft: 0 10px 40px rgb(139 61 255 / 14%);
-  --shadow-chip: 0 6px 18px rgb(255 107 107 / 18%);
-  --shadow-sm: 0 2px 8px rgb(91 77 122 / 10%);
-
-  --motion-duration: 280ms;
-  --motion-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
-  --motion-ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-duration: 240ms;
+  --motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-[data-theme='dark'] {
-  color-scheme: dark;
+[data-theme='light'] {
+  color-scheme: light;
 
-  --color-bg: #15102a;
-  --color-bg-accent-mint: #0f1f1c;
-  --color-bg-accent-sky: #101a28;
-  --color-surface: #221a38;
-  --color-surface-raised: #2b2146;
-  --color-surface-mint: #1a2e2a;
-  --color-surface-peach: #2a1f24;
-  --color-border: #3f3268;
-  --color-border-strong: #57467f;
+  --color-bg: #ffffff;
+  --color-bg-elevated: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f5f5f5;
 
-  --color-text: #f5f0ff;
-  --color-text-muted: #c4b8e8;
-  --color-text-subtle: #9f92c4;
+  --color-text: #000000;
+  --color-text-muted: #525252;
+  --color-text-subtle: #737373;
 
-  --color-primary: #b57bff;
-  --color-primary-deep: #9333ea;
-  --color-primary-fg: #1a102e;
-  --color-coral: #ff8a8a;
-  --color-focus-ring: rgb(181 123 255 / 40%);
+  --color-border: rgb(0 0 0 / 10%);
+  --color-border-strong: rgb(0 0 0 / 18%);
 
-  --color-error: #fda4af;
-  --color-error-bg: rgb(190 24 93 / 25%);
+  --color-on-primary: #ffffff;
+  --color-primary: #000000;
 
-  --pastel-lavender: #4c3d78;
-  --pastel-mint: #2d5c52;
-  --pastel-peach: #5c4038;
-  --pastel-sky: #2d4a6e;
+  --color-error: #171717;
+  --color-error-dim: #404040;
 
-  --chart-principal: #b57bff;
-  --chart-interest: #ffb4a2;
-
-  --sparkle-lavender: #a78bfa;
-  --sparkle-mint: #34d399;
-  --sparkle-peach: #fb923c;
-  --sparkle-sky: #60a5fa;
-  --sparkle-primary: #c084fc;
-
-  --shadow-soft: 0 12px 48px rgb(0 0 0 / 45%);
-  --shadow-chip: 0 8px 24px rgb(255 107 107 / 22%);
+  --chart-principal: #000000;
+  --chart-interest: #d4d4d4;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -124,7 +85,7 @@
 html {
   font-family: var(--font-sans);
   line-height: 1.5;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-text);
   background-color: var(--color-bg);
   font-synthesis: none;
@@ -136,11 +97,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse 120% 80% at 10% 0%, var(--color-bg-accent-sky) 0%, transparent 55%),
-    radial-gradient(ellipse 90% 70% at 95% 5%, var(--pastel-lavender) 0%, transparent 50%),
-    radial-gradient(ellipse 80% 60% at 50% 100%, var(--color-bg-accent-mint) 0%, transparent 55%),
-    var(--color-bg);
+  background: var(--color-bg);
 }
 
 #root {
