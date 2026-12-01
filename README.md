@@ -4,6 +4,8 @@ A small React + TypeScript app with a reusable `<EmiCalculator />` component. En
 
 Built as a take-home exercise for Credit Samadhaan (Senior Mobile App Developer).
 
+**Live demo:** https://sagardhandhalya.github.io/emi-calculator/
+
 ## Quick start
 
 ```bash
