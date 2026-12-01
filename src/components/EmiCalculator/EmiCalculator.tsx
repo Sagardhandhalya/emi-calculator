@@ -1,13 +1,25 @@
 import { useId, useMemo, useState } from 'react';
+import { buildYearlyAmortizationSchedule } from '../../lib/amortization';
 import { calculateEmi, type TenureUnit } from '../../lib/emi';
 import { formatInr } from '../../lib/format';
+import {
+  formatIndianAmountCompact,
+  formatIndianAmountGrouped,
+  parseIndianAmount,
+} from '../../lib/inrInput';
 import {
   formValuesToEmiInput,
   isFormValid,
   validateEmiForm,
   type EmiFormValues,
 } from '../../lib/validation';
+import { AmortizationSection } from './AmortizationSection';
+import { ChipRow } from './ChipRow';
+import { DonutChart } from './DonutChart';
+import { EmiHero } from './EmiHero';
 import styles from './EmiCalculator.module.css';
+import { AMOUNT_PRESETS, SLIDER, TENURE_YEAR_PRESETS } from './presets';
+import { SliderField } from './SliderField';
 
 const defaultValues: EmiFormValues = {
   amount: '500000',
@@ -16,9 +28,19 @@ const defaultValues: EmiFormValues = {
   tenureUnit: 'years',
 };
 
+function toAmountString(n: number): string {
+  return String(Math.round(n));
+}
+
+function clamp(n: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, n));
+}
+
 export function EmiCalculator() {
   const baseId = useId();
   const [values, setValues] = useState<EmiFormValues>(defaultValues);
+  const [amountDraft, setAmountDraft] = useState<string | null>(null);
+  const [rateDraft, setRateDraft] = useState<string | null>(null);
 
   const errors = useMemo(() => validateEmiForm(values), [values]);
   const valid = isFormValid(errors);
@@ -28,13 +50,46 @@ export function EmiCalculator() {
     return calculateEmi(formValuesToEmiInput(values));
   }, [valid, values]);
 
-  const principal = valid ? Number(values.amount) : 0;
-  const principalPercent =
-    result && result.totalPayable > 0 ? (principal / result.totalPayable) * 100 : 0;
-  const interestPercent = result ? 100 - principalPercent : 0;
+  const amortizationRows = useMemo(() => {
+    if (!result || !valid) return [];
+    return buildYearlyAmortizationSchedule({
+      principal: Number(values.amount),
+      annualRatePercent: Number(values.rate),
+      tenureMonths: result.tenureMonths,
+      monthlyEmi: result.monthlyEmi,
+    });
+  }, [result, valid, values.amount, values.rate]);
 
-  const updateField = (field: keyof EmiFormValues, value: string) => {
-    setValues((prev) => ({ ...prev, [field]: value }));
+  const amountNum = Number(values.amount);
+  const rateNum = Number(values.rate);
+  const tenureNum = Number(values.tenure);
+
+  const tenureSlider = values.tenureUnit === 'years' ? SLIDER.tenureYears : SLIDER.tenureMonths;
+
+  const amountDisplay =
+    amountDraft ??
+    (Number.isFinite(amountNum) && values.amount !== ''
+      ? formatIndianAmountGrouped(amountNum)
+      : '');
+
+  const rateDisplay = rateDraft ?? values.rate;
+
+  const setAmount = (n: number) => {
+    const clamped = clamp(n, SLIDER.amount.min, SLIDER.amount.max);
+    setValues((prev) => ({ ...prev, amount: toAmountString(clamped) }));
+    setAmountDraft(null);
+  };
+
+  const setRate = (n: number) => {
+    const clamped = clamp(n, SLIDER.rate.min, SLIDER.rate.max);
+    const rounded = Math.round(clamped * 10) / 10;
+    setValues((prev) => ({ ...prev, rate: String(rounded) }));
+    setRateDraft(null);
+  };
+
+  const setTenure = (n: number) => {
+    const clamped = clamp(n, tenureSlider.min, tenureSlider.max);
+    setValues((prev) => ({ ...prev, tenure: String(Math.round(clamped)) }));
   };
 
   const setTenureUnit = (unit: TenureUnit) => {
@@ -42,12 +97,7 @@ export function EmiCalculator() {
   };
 
   const fieldIds = {
-    amount: `${baseId}-amount`,
-    rate: `${baseId}-rate`,
-    tenure: `${baseId}-tenure`,
-    amountError: `${baseId}-amount-error`,
-    rateError: `${baseId}-rate-error`,
-    tenureError: `${baseId}-tenure-error`,
+    tenureToggle: `${baseId}-tenure-unit`,
   };
 
   return (
@@ -57,158 +107,151 @@ export function EmiCalculator() {
       </h2>
 
       <form className={styles.form} noValidate onSubmit={(e) => e.preventDefault()}>
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor={fieldIds.amount}>
-            Loan amount (INR)
-          </label>
-          <input
-            id={fieldIds.amount}
-            className={styles.input}
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            value={values.amount}
-            aria-invalid={errors.amount ? true : undefined}
-            aria-describedby={errors.amount ? fieldIds.amountError : undefined}
-            onChange={(e) => updateField('amount', e.target.value)}
-          />
-          {errors.amount ? (
-            <p id={fieldIds.amountError} className={styles.error} role="alert">
-              {errors.amount}
-            </p>
-          ) : null}
-        </div>
+        <SliderField
+          label="Loan amount"
+          value={Number.isFinite(amountNum) ? amountNum : SLIDER.amount.min}
+          onChange={setAmount}
+          min={SLIDER.amount.min}
+          max={SLIDER.amount.max}
+          step={SLIDER.amount.step}
+          formatSliderLabel={(n) => formatIndianAmountCompact(n)}
+          textValue={amountDisplay}
+          onTextChange={(raw) => {
+            setAmountDraft(raw);
+            const parsed = parseIndianAmount(raw);
+            if (parsed != null) setValues((prev) => ({ ...prev, amount: toAmountString(parsed) }));
+            if (raw.trim() === '') setValues((prev) => ({ ...prev, amount: '' }));
+          }}
+          onTextBlur={() => setAmountDraft(null)}
+          error={errors.amount}
+        />
+        <ChipRow
+          label="Quick loan amounts"
+          options={AMOUNT_PRESETS}
+          selectedValue={amountNum}
+          onSelect={setAmount}
+        />
 
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor={fieldIds.rate}>
-            Annual interest rate (%)
-          </label>
-          <input
-            id={fieldIds.rate}
-            className={styles.input}
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            value={values.rate}
-            aria-invalid={errors.rate ? true : undefined}
-            aria-describedby={errors.rate ? fieldIds.rateError : undefined}
-            onChange={(e) => updateField('rate', e.target.value)}
-          />
-          {errors.rate ? (
-            <p id={fieldIds.rateError} className={styles.error} role="alert">
-              {errors.rate}
-            </p>
-          ) : null}
-        </div>
+        <SliderField
+          label="Annual interest rate (%)"
+          value={Number.isFinite(rateNum) ? rateNum : 0}
+          onChange={setRate}
+          min={SLIDER.rate.min}
+          max={SLIDER.rate.max}
+          step={SLIDER.rate.step}
+          formatSliderLabel={(n) => `${n.toFixed(1)}%`}
+          textValue={rateDisplay}
+          onTextChange={(raw) => {
+            setRateDraft(raw);
+            if (raw.trim() === '') {
+              setValues((prev) => ({ ...prev, rate: '' }));
+              return;
+            }
+            const parsed = Number(raw);
+            if (Number.isFinite(parsed)) setValues((prev) => ({ ...prev, rate: raw }));
+          }}
+          onTextBlur={() => setRateDraft(null)}
+          error={errors.rate}
+        />
 
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor={fieldIds.tenure}>
-            Loan tenure
-          </label>
-          <div className={styles.inputRow}>
-            <input
-              id={fieldIds.tenure}
-              className={styles.input}
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={values.tenure}
-              aria-invalid={errors.tenure ? true : undefined}
-              aria-describedby={errors.tenure ? fieldIds.tenureError : undefined}
-              onChange={(e) => updateField('tenure', e.target.value)}
-            />
-            <div className={styles.toggleGroup} role="group" aria-label="Tenure unit">
-              <button
-                type="button"
-                className={`${styles.toggleButton} ${values.tenureUnit === 'years' ? styles.toggleButtonActive : ''}`}
-                aria-pressed={values.tenureUnit === 'years'}
-                onClick={() => setTenureUnit('years')}
-              >
-                Years
-              </button>
-              <button
-                type="button"
-                className={`${styles.toggleButton} ${values.tenureUnit === 'months' ? styles.toggleButtonActive : ''}`}
-                aria-pressed={values.tenureUnit === 'months'}
-                onClick={() => setTenureUnit('months')}
-              >
-                Months
-              </button>
-            </div>
+        <div className={styles.tenureBlock}>
+          <SliderField
+            label="Loan tenure"
+            value={Number.isFinite(tenureNum) ? tenureNum : tenureSlider.min}
+            onChange={setTenure}
+            min={tenureSlider.min}
+            max={tenureSlider.max}
+            step={tenureSlider.step}
+            formatSliderLabel={(n) =>
+              values.tenureUnit === 'years' ? `${n} years` : `${n} months`
+            }
+            textValue={values.tenure}
+            onTextChange={(raw) => setValues((prev) => ({ ...prev, tenure: raw }))}
+            inputMode="numeric"
+            error={errors.tenure}
+            describedBy={fieldIds.tenureToggle}
+          />
+          <div
+            id={fieldIds.tenureToggle}
+            className={styles.toggleGroup}
+            role="group"
+            aria-label="Tenure unit"
+          >
+            <button
+              type="button"
+              className={`${styles.toggle} ${values.tenureUnit === 'years' ? styles.toggleOn : ''}`}
+              aria-pressed={values.tenureUnit === 'years'}
+              onClick={() => setTenureUnit('years')}
+            >
+              Years
+            </button>
+            <button
+              type="button"
+              className={`${styles.toggle} ${values.tenureUnit === 'months' ? styles.toggleOn : ''}`}
+              aria-pressed={values.tenureUnit === 'months'}
+              onClick={() => setTenureUnit('months')}
+            >
+              Months
+            </button>
           </div>
-          {errors.tenure ? (
-            <p id={fieldIds.tenureError} className={styles.error} role="alert">
-              {errors.tenure}
-            </p>
+          {values.tenureUnit === 'years' ? (
+            <ChipRow
+              label="Quick tenure"
+              options={TENURE_YEAR_PRESETS}
+              selectedValue={tenureNum}
+              onSelect={setTenure}
+            />
           ) : null}
         </div>
       </form>
 
-      <div className={styles.results} aria-live="polite" aria-atomic="true">
+      <div className={styles.results} aria-live="polite">
         {!valid || !result ? (
-          <p className={styles.resultsPlaceholder}>Enter valid loan details to see your EMI.</p>
+          <p className={styles.placeholder}>
+            Adjust the sliders or enter valid details to see your EMI.
+          </p>
         ) : (
-          <>
-            <div className={styles.resultGrid}>
-              <ResultRow label="Monthly EMI" value={formatInr(result.monthlyEmi)} highlight />
-              <ResultRow label="Total interest" value={formatInr(result.totalInterest)} />
-              <ResultRow label="Total payable" value={formatInr(result.totalPayable)} />
-            </div>
-            <BreakdownBar principalPercent={principalPercent} interestPercent={interestPercent} />
-          </>
+          <ResultsLayout
+            result={result}
+            principal={Number(values.amount)}
+            amortizationRows={amortizationRows}
+          />
         )}
       </div>
     </section>
   );
 }
 
-function ResultRow({
-  label,
-  value,
-  highlight,
+function ResultsLayout({
+  result,
+  principal,
+  amortizationRows,
 }: {
-  label: string;
-  value: string;
-  highlight?: boolean;
+  result: NonNullable<ReturnType<typeof calculateEmi>>;
+  principal: number;
+  amortizationRows: ReturnType<typeof buildYearlyAmortizationSchedule>;
 }) {
   return (
-    <div className={styles.resultItem}>
-      <span className={styles.resultLabel}>{label}</span>
-      <span className={`${styles.resultValue} ${highlight ? styles.resultValueEmi : ''}`}>
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function BreakdownBar({
-  principalPercent,
-  interestPercent,
-}: {
-  principalPercent: number;
-  interestPercent: number;
-}) {
-  return (
-    <div className={styles.breakdown}>
-      <p className={styles.breakdownLabel}>Principal vs interest (of total payable)</p>
-      <div
-        className={styles.breakdownBar}
-        role="img"
-        aria-label={`Principal ${principalPercent.toFixed(1)} percent, interest ${interestPercent.toFixed(1)} percent`}
-      >
-        <div className={styles.breakdownPrincipal} style={{ width: `${principalPercent}%` }} />
-        <div className={styles.breakdownInterest} style={{ width: `${interestPercent}%` }} />
+    <>
+      <EmiHero monthlyEmi={result.monthlyEmi} />
+      <div className={styles.summaryRow}>
+        <DonutChart
+          principal={principal}
+          interest={result.totalInterest}
+          label={`Principal and interest breakdown: ${((principal / result.totalPayable) * 100).toFixed(1)} percent principal`}
+        />
+        <ul className={styles.statList}>
+          <li>
+            <span className={styles.statLabel}>Total interest</span>
+            <span className={styles.statValue}>{formatInr(result.totalInterest)}</span>
+          </li>
+          <li>
+            <span className={styles.statLabel}>Total payable</span>
+            <span className={styles.statValue}>{formatInr(result.totalPayable)}</span>
+          </li>
+        </ul>
       </div>
-      <div className={styles.breakdownLegend}>
-        <span>
-          <span className={`${styles.legendDot} ${styles.legendPrincipal}`} aria-hidden />
-          Principal {principalPercent.toFixed(1)}%
-        </span>
-        <span>
-          <span className={`${styles.legendDot} ${styles.legendInterest}`} aria-hidden />
-          Interest {interestPercent.toFixed(1)}%
-        </span>
-      </div>
-    </div>
+      <AmortizationSection rows={amortizationRows} />
+    </>
   );
 }
