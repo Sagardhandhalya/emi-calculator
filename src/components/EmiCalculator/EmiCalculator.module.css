@@ -200,7 +200,25 @@
   background: var(--color-primary);
 }
 
-.results {
+.resultsHero {
+  margin-bottom: var(--space-10);
+  padding-bottom: var(--space-10);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.resultsHeroGrid {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+@media (min-width: 640px) {
+  .resultsHeroGrid {
+    grid-template-columns: auto 1fr;
+  }
+}
+
+.amortizationWrap {
   margin-top: var(--space-10);
   padding-top: var(--space-10);
   border-top: 1px solid var(--color-border);
@@ -211,7 +229,7 @@
   font-size: 0.9375rem;
   font-weight: 500;
   color: var(--color-text-muted);
-  text-align: center;
+  text-align: left;
 }
 
 .resultsEnter {
@@ -236,7 +254,7 @@
 }
 
 .hero {
-  margin-bottom: var(--space-10);
+  margin-bottom: var(--space-8);
   text-align: left;
 }
 
@@ -274,19 +292,6 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-.summaryRow {
-  display: grid;
-  gap: var(--space-8);
-  align-items: start;
-  margin-bottom: var(--space-8);
-}
-
-@media (min-width: 540px) {
-  .summaryRow {
-    grid-template-columns: auto 1fr;
-  }
 }
 
 .donutWrap {

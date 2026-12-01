@@ -100,8 +100,41 @@ export function EmiCalculator() {
     tenureToggle: `${baseId}-tenure-unit`,
   };
 
+  const chartKey =
+    result && valid
+      ? `${values.amount}-${result.totalInterest.toFixed(0)}`
+      : 'empty';
+
   return (
     <section className={styles.root} aria-labelledby={`${baseId}-heading`}>
+      <div className={styles.resultsHero} aria-live="polite">
+        {!valid || !result ? (
+          <p className={styles.placeholder}>Enter valid loan details to calculate EMI.</p>
+        ) : (
+          <div className={styles.resultsEnter}>
+            <EmiHero monthlyEmi={result.monthlyEmi} />
+            <div className={styles.resultsHeroGrid}>
+              <DonutChart
+                key={chartKey}
+                principal={Number(values.amount)}
+                interest={result.totalInterest}
+                label={`Principal and interest breakdown: ${((Number(values.amount) / result.totalPayable) * 100).toFixed(1)} percent principal`}
+              />
+              <ul className={styles.statList}>
+                <li>
+                  <span className={styles.statLabel}>Total interest</span>
+                  <span className={styles.statValue}>{formatInr(result.totalInterest)}</span>
+                </li>
+                <li>
+                  <span className={styles.statLabel}>Total payable</span>
+                  <span className={styles.statValue}>{formatInr(result.totalPayable)}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
+
       <h2 id={`${baseId}-heading`} className={styles.title}>
         Configure loan
       </h2>
@@ -208,75 +241,21 @@ export function EmiCalculator() {
         </div>
       </form>
 
-      <div className={styles.results} aria-live="polite">
-        {!valid || !result ? (
-          <p className={styles.placeholder}>Enter valid loan details to calculate EMI.</p>
-        ) : (
-          <ResultsLayout
-            result={result}
-            principal={Number(values.amount)}
-            amortizationRows={amortizationRows}
-          />
-        )}
-      </div>
+      {valid && result ? (
+        <AmortizationFooter rows={amortizationRows} />
+      ) : null}
     </section>
   );
 }
 
-function ResultsLayout({
-  result,
-  principal,
-  amortizationRows,
+function AmortizationFooter({
+  rows,
 }: {
-  result: NonNullable<ReturnType<typeof calculateEmi>>;
-  principal: number;
-  amortizationRows: ReturnType<typeof buildYearlyAmortizationSchedule>;
-}) {
-  const chartKey = `${principal}-${result.totalInterest.toFixed(0)}`;
-
-  return (
-    <ResultsEnter
-      chartKey={chartKey}
-      result={result}
-      principal={principal}
-      amortizationRows={amortizationRows}
-    />
-  );
-}
-
-function ResultsEnter({
-  chartKey,
-  result,
-  principal,
-  amortizationRows,
-}: {
-  chartKey: string;
-  result: NonNullable<ReturnType<typeof calculateEmi>>;
-  principal: number;
-  amortizationRows: ReturnType<typeof buildYearlyAmortizationSchedule>;
+  rows: ReturnType<typeof buildYearlyAmortizationSchedule>;
 }) {
   return (
-    <div className={styles.resultsEnter}>
-      <EmiHero monthlyEmi={result.monthlyEmi} />
-      <div className={styles.summaryRow}>
-        <DonutChart
-          key={chartKey}
-          principal={principal}
-          interest={result.totalInterest}
-          label={`Principal and interest breakdown: ${((principal / result.totalPayable) * 100).toFixed(1)} percent principal`}
-        />
-        <ul className={styles.statList}>
-          <li>
-            <span className={styles.statLabel}>Total interest</span>
-            <span className={styles.statValue}>{formatInr(result.totalInterest)}</span>
-          </li>
-          <li>
-            <span className={styles.statLabel}>Total payable</span>
-            <span className={styles.statValue}>{formatInr(result.totalPayable)}</span>
-          </li>
-        </ul>
-      </div>
-      <AmortizationSection rows={amortizationRows} />
+    <div className={styles.amortizationWrap}>
+      <AmortizationSection rows={rows} />
     </div>
   );
 }
