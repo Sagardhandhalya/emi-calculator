@@ -1,0 +1,39 @@
+.page {
+  min-height: 100vh;
+  padding: 1.5rem 1rem 2.5rem;
+  background: linear-gradient(180deg, var(--page-gradient-start) 0%, var(--page-bg) 40%);
+}
+
+.header {
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto 1.5rem;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.heading {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.5rem, 4vw, 1.875rem);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.lead {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.main {
+  width: 100%;
+}
